@@ -1,0 +1,29 @@
+name: Notificar Discord
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar embed a Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          curl -H "Content-Type: application/json" \
+          -X POST \
+          -d '{
+            "embeds": [{
+              "title": "✅ Nuevo commit en ${{ github.ref_name }}",
+              "description": "${{ github.event.head_commit.message }}",
+              "color": 5763719,
+              "fields": [
+                {"name": "Autor", "value": "${{ github.actor }}", "inline": true},
+                {"name": "Rama", "value": "${{ github.ref_name }}", "inline": true}
+              ],
+              "url": "${{ github.event.head_commit.url }}"
+            }]
+          }' \
+          $DISCORD_WEBHOOK
